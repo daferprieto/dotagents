@@ -121,5 +121,5 @@ dependencias; para cambios de contenido con `git pull` es suficiente.
 - Los entornos `.venv/`, `__pycache__/`, `*.pyc` y la caché
   `.agents/skills/flight-search/scripts/prices.db` están en `.gitignore`; cada
   máquina los recrea con `init-packages`.
-- El repo viejo `~/skills/` no se toca: quedó como respaldo de la migración. La
-  fuente de verdad es `~/dotagents`.
+- La fuente de verdad es `~/dotagents`; el viejo `~/skills/` se eliminó tras la
+  migración.

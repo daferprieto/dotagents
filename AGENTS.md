@@ -100,8 +100,9 @@ Commits solo cuando se piden. `push` y tags, solo si se piden explícitamente.
 - **`.git` dentro de una skill** se convierte en gitlink silencioso si se agrega
   al índice. Verifica con `git ls-files -s | grep '^160000'`; no debe haber
   ninguno.
-- **Las skills viejas en `~/skills/`** ya no son la fuente de verdad; todo
-  cambio va en `.agents/skills/` y se refleja al estar enlazado.
+- **Las skills viven solo en `.agents/skills/`**: el viejo `~/skills/` se
+  eliminó tras la migración; todo cambio va en el repo y se refleja al estar
+  enlazado.
 - **Symlinks relativos**: si agregas una skill, respeta la profundidad
   (`../../` desde `.claude/skills/`, `../../../` desde
   `.config/opencode/skills/`).

@@ -26,14 +26,15 @@ the distro's Python version does not matter. OCR needs `tesseract` and its langu
 data from the distro (`tesseract-data-spa` for Spanish).
 
 ```console
-$ git clone <url> ~/skills/opencode-skill-pdf2md
-$ cd ~/skills/opencode-skill-pdf2md
+$ git clone <url> ~/dotagents
+$ ~/dotagents/init-packages
+$ cd ~/dotagents/.agents/skills/pdfmd
 $ make setup          # uv sync
 $ .venv/bin/pdfmd --version
 ```
 
 Add `.venv/bin` to `PATH` if you want `pdfmd` and `mdlint` as plain commands.
-The repository is `opencode-skill-pdf2md`; the commands and the skill id stay
+The skill lives in `.agents/skills/pdfmd`; the commands and the skill id stay
 short: `pdfmd` and `mdlint`.
 
 ## Usage
