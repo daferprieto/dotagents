@@ -1,12 +1,36 @@
-# opencode-skill-commit-messages
+# commit-personal
 
-Skill de [OpenCode](https://opencode.ai) para escribir mensajes de commit en
-proyectos personales: Conventional Commits en español, impersonales y con un
-cambio lógico por commit.
+Skill de [OpenCode](https://opencode.ai) para proyectos personales: escribe
+mensajes de commit con Conventional Commits en español e impersonales y maneja
+las ramas siempre con Git Flow.
 
-No cubre ramas, merges, releases ni resolución de conflictos. Si el repositorio es
-de la empresa (ramas con código `COD###`, `DEV_`, `DOC_`, `release/` o `hotfix/`,
-o remoto en un host interno), esta skill no aplica.
+No cubre la resolución manual de conflictos. Si el repositorio es de la empresa
+(ramas con código `COD###`, `DEV_`, `DOC_`, `release/` o `hotfix/`, o remoto en
+un host interno), esta skill no aplica. Si el remoto es personal, las ramas
+`release/...` y `hotfix/...` creadas por Git Flow sí usan esta skill.
+
+## Ramas y Git Flow
+
+Siempre que se cree, cierre o manipule una rama en un proyecto personal se usa
+**Git Flow (AVH Edition)**. Las ramas se crean, se publican, se cierran y se
+eliminan con `git flow`; nunca a mano con `git branch`, `git checkout -b`,
+`git switch -c`, `git merge` ni `git branch -d`.
+
+1. Si el repo no tiene Git Flow inicializado (no existe `develop` o faltan las
+   claves `gitflow.*`), ejecutar primero `git flow init -d`, que crea `master` y
+   `develop` con los valores por defecto. `master` es lo estable y `develop` la
+   integración; se usan siempre.
+2. Crear ramas siempre con `git flow <tipo> start <nombre>`:
+   `git flow feature start <nombre>`, `git flow release start <versión>`,
+   `git flow hotfix start <versión>`, etc.
+3. Cerrar ramas siempre con `git flow <tipo> finish <nombre>`:
+   `git flow feature finish <nombre>`, `git flow release finish <versión>`,
+   `git flow hotfix finish <versión>`, etc. Nunca cerrar ni integrar con merge
+   manual.
+4. Los releases se hacen siempre con `git flow release start <versión>` y
+   `git flow release finish <versión>`; nunca a mano.
+5. Si `git flow` no está instalado, avisar y detenerse; no reemplazarlo por
+   ramas manuales.
 
 ## Instalación
 

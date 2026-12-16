@@ -1,16 +1,41 @@
 ---
 name: commit-personal
-description: Usar siempre que se vaya a escribir un mensaje de commit en un repositorio que NO sea de la empresa. Genera mensajes Conventional Commits en español e impersonales. Activar ante "commit", "commitear", "git commit", "mensaje de commit", "guarda los cambios", "sube los cambios".
+description: Usar siempre que se vaya a escribir un mensaje de commit o a crear, cerrar o manipular ramas en un repositorio que NO sea de la empresa. Genera mensajes Conventional Commits en español e impersonales y gestiona las ramas siempre con Git Flow (feature, release, hotfix, etc.). Activar ante "commit", "commitear", "git commit", "mensaje de commit", "guarda los cambios", "sube los cambios", "rama", "branch", "git flow", "feature", "release", "hotfix".
 ---
 
 # Commits personales
 
-Skill para construir el mensaje de commit en proyectos personales. No cubre ramas,
-merges, releases ni resolución de conflictos: solo el mensaje.
+Skill para proyectos personales: define cómo construir el mensaje de commit y
+cómo manejar las ramas con Git Flow. No cubre la resolución manual de
+conflictos: si aparece uno, se detiene y se consulta.
 
 Si el repositorio es de la empresa (rama con código `COD###`, `DEV_`, `DOC_`,
 `release/` o `hotfix/`, o remoto en el host interno), no uses esta skill: usa
-`commit-empresa`.
+`commit-empresa`. Si el remoto es personal, las ramas `release/...` y
+`hotfix/...` creadas por Git Flow sí usan esta skill.
+
+## Ramas y Git Flow
+
+Siempre que se cree, cierre o manipule una rama en un proyecto personal se usa
+**Git Flow (AVH Edition)**. Las ramas se crean, se publican, se cierran y se
+eliminan con `git flow`; nunca a mano con `git branch`, `git checkout -b`,
+`git switch -c`, `git merge` ni `git branch -d`.
+
+1. **Inicialización.** Si el repo no tiene Git Flow inicializado (no existe la
+   rama `develop` o faltan las claves `gitflow.*`), ejecutar primero
+   `git flow init -d`, que crea `master` y `develop` con los valores por
+   defecto. `master` es lo estable y `develop` la integración; se usan siempre.
+2. **Crear ramas.** Siempre con `git flow <tipo> start <nombre>`:
+   `git flow feature start <nombre>`, `git flow release start <versión>`,
+   `git flow hotfix start <versión>`, etc.
+3. **Cerrar ramas.** Siempre con `git flow <tipo> finish <nombre>`:
+   `git flow feature finish <nombre>`, `git flow release finish <versión>`,
+   `git flow hotfix finish <versión>`, etc. Nunca cerrar ni integrar con merge
+   manual.
+4. **Releases.** Siempre con `git flow release start <versión>` y
+   `git flow release finish <versión>`; nunca hacer un release a mano.
+5. **Sin `git flow` instalado.** Avisar y detenerse; no reemplazarlo por ramas
+   manuales.
 
 ## Formato
 
