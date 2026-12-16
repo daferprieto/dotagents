@@ -70,7 +70,7 @@ rm -rf /tmp/t
 
 ## Git
 
-Rama `main`. Convención de mensajes: Conventional Commits **en español e
+Rama `master`. Convención de mensajes: Conventional Commits **en español e
 impersonales** (skill `commit-personal`).
 
 ```text
