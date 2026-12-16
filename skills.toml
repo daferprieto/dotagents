@@ -1,0 +1,24 @@
+# Manifiesto de skills de dotagents.
+#
+# Cada sección [skills.<id>] describe una skill que vive en
+# .agents/skills/<id>/SKILL.md.
+#
+#   deps  = binarios que deben existir en PATH (separados por espacio)
+#   setup = comando idempotente que prepara el entorno de la skill;
+#           init-packages lo ejecuta dentro de .agents/skills/<id>/
+#
+# Las skills sin sección no tienen dependencias ni setup.
+
+[skills.flight-search]
+deps = "uv"
+setup = "./scripts/setup.sh"
+
+[skills.pdfmd]
+deps = "uv make tesseract"
+setup = "make setup"
+
+[skills.musica-ncmcpp]
+deps = "yt-dlp ffmpeg ffprobe mpc mpd"
+
+[skills.dev-arquitecto-software]
+deps = "python3"

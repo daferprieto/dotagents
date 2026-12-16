@@ -1,0 +1,142 @@
+#!/bin/sh
+
+# init-packages: enlaza este repo en $HOME con stow y prepara las skills.
+#
+# Uso: ./init-packages [--no-setup]
+# Ejemplo: ./init-packages
+#
+# Enlaza el repositorio completo (stow .): .agents/skills, .claude/skills y
+# .config/opencode/skills. Si un destino ya existe y no apunta a este repo, se
+# mueve a ~/.dotagents-backup-<timestamp>/ antes de enlazar.
+#
+# Después revisa skills.toml: avisa si falta algún binario en PATH y ejecuta el
+# setup de cada skill (por ejemplo, los entornos de uv de pdfmd y flight-search).
+# Con --no-setup se omite esa preparación.
+
+set -eu
+
+DOTAGENTS=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP=$HOME/.dotagents-backup-$TIMESTAMP
+MANIFIESTO=$DOTAGENTS/skills.toml
+SETUP=1
+
+msg() { printf ':: %s\n' "$*"; }
+err() { printf ':: %s\n' "$*" >&2; }
+
+respaldar() {
+	# Mueve el destino conflictivo fuera de los directorios que leen los
+	# agentes, para que un respaldo no se cuele como skill.
+	sub=$1
+	dst=$HOME/$sub
+	bak=$BACKUP/$sub
+
+	mkdir -p "$(dirname "$bak")"
+	msg "apartando $dst -> $bak"
+	mv "$dst" "$bak"
+}
+
+apartar() {
+	# Aparta, recursivamente, lo que estorbe en el destino de stow.
+	rel=${1:-}
+	dir=$DOTAGENTS${rel:+/$rel}
+
+	for src in "$dir"/* "$dir"/.*; do
+		nombre=$(basename "$src")
+		case $nombre in . | ..) continue ;; esac
+		[ -e "$src" ] || [ -L "$src" ] || continue
+		sub=${rel:+$rel/}$nombre
+		dst=$HOME/$sub
+
+		# Un enlace que ya apunta al repo es nuestro: no se toca.
+		if [ -L "$dst" ]; then
+			if [ "$(readlink -f "$dst")" = "$(readlink -f "$DOTAGENTS/$sub")" ]; then
+				continue
+			fi
+		fi
+
+		if [ -d "$dst" ] && [ ! -L "$dst" ]; then
+			# Un directorio contenedor se comparte con el agente; una skill
+			# completa se aparta entera para que stow la enlace como symlink.
+			if [ -d "$src" ] && [ ! -L "$src" ] && [ ! -f "$src/SKILL.md" ]; then
+				apartar "$sub"
+			else
+				respaldar "$sub"
+			fi
+		elif [ -e "$dst" ] || [ -L "$dst" ]; then
+			respaldar "$sub"
+		fi
+	done
+}
+
+enlazar() {
+	# Los contenedores deben existir para que stow no pliegue el directorio
+	# completo como symlink (p. ej. ~/.config -> ~/dotagents/.config).
+	mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.config/opencode/skills"
+
+	msg "apartando conflictos en $HOME"
+	apartar .agents
+	apartar .claude
+	apartar .config
+	msg "stow ."
+	stow --dir="$DOTAGENTS" --target="$HOME" --restow .
+}
+
+manifiesto() {
+	# Lee un valor simple de [skills.<skill>] en skills.toml.
+	skill=$1
+	clave=$2
+
+	[ -f "$MANIFIESTO" ] || return 0
+
+	awk -v seccion="[skills.$skill]" -v clave="$clave" '
+		/^[[:space:]]*\[/ { dentro = ($0 == seccion) }
+		dentro && $0 ~ "^[[:space:]]*" clave "[[:space:]]*=" {
+			linea = $0
+			sub(/^[^=]*=[[:space:]]*"/, "", linea)
+			sub(/"[[:space:]]*(#.*)?$/, "", linea)
+			print linea
+			exit
+		}
+	' "$MANIFIESTO"
+}
+
+preparar() {
+	for dir in "$DOTAGENTS"/.agents/skills/*/; do
+		[ -f "$dir/SKILL.md" ] || continue
+		skill=$(basename "$dir")
+		deps=$(manifiesto "$skill" deps)
+		setup=$(manifiesto "$skill" setup)
+		faltan=
+
+		for dep in $deps; do
+			command -v "$dep" >/dev/null 2>&1 || faltan="$faltan $dep"
+		done
+
+		if [ -n "$faltan" ]; then
+			err "$skill: faltan dependencias:$faltan (se omite el setup)"
+			continue
+		fi
+
+		if [ -n "$setup" ]; then
+			msg "setup $skill: $setup"
+			( cd "$DOTAGENTS/.agents/skills/$skill" && sh -c "$setup" )
+		fi
+	done
+}
+
+if [ "${1:-}" = --no-setup ]; then
+	SETUP=0
+	shift
+fi
+
+if [ $# -gt 0 ]; then
+	err "uso: ./init-packages [--no-setup]"
+	exit 2
+fi
+
+enlazar
+
+if [ "$SETUP" -eq 1 ]; then
+	preparar
+fi
