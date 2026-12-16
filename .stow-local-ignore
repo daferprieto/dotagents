@@ -1,0 +1,29 @@
+# Comentarios y líneas en blanco permitidos.
+
+# Documentación y metadatos del repo: no se enlazan en ~.
+^/README.*
+^/AGENTS\.md$
+^/init-packages$
+^/skills\.toml$
+^/\.gitignore$
+^/\.stow-local-ignore$
+^/LICENSE.*
+^/COPYING
+
+# Restos de VCS y respaldos de editores.
+RCS
+.+,v
+
+CVS
+\.\#.+
+\.cvsignore
+
+\.svn
+_darcs
+\.hg
+
+\.git
+\.gitmodules
+
+.+~
+\#.*\#

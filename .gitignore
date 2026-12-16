@@ -1,0 +1,8 @@
+# Entornos y cachés de las skills; se recrean con ./init-packages.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Caché local de flight-search.
+.agents/skills/flight-search/scripts/prices.db
