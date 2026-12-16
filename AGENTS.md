@@ -70,8 +70,19 @@ rm -rf /tmp/t
 
 ## Git
 
-Rama `master`. Convención de mensajes: Conventional Commits **en español e
-impersonales** (skill `commit-personal`).
+Rama `master`. Flujo de ramas: **Git Flow (AVH Edition)**. Si el repo no tiene
+Git Flow inicializado (no existe `develop` o faltan las claves `gitflow.*`),
+ejecutar primero `git flow init -d`, que crea `master` y `develop` con los
+valores por defecto; `master` es lo estable y `develop` la integración, y se
+usan siempre. Las ramas se crean, publican, cierran y eliminan solo con
+`git flow` (`git flow feature start/finish`, `git flow release start/finish`,
+`git flow hotfix start/finish`, etc.); nunca a mano con `git branch`,
+`git checkout -b`, `git switch -c`, `git merge` ni `git branch -d`. Los
+releases se hacen siempre con `git flow release`. Si `git flow` no está
+instalado, avisar y detenerse.
+
+Convención de mensajes: Conventional Commits **en español e impersonales**
+(skill `commit-personal`).
 
 ```text
 <tipo>: <descripción en minúsculas, sin punto final>
