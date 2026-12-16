@@ -24,6 +24,10 @@ alternativa manual.
 - **Una sola copia de cada skill.** El contenido vive en `.agents/skills`; los
   demás directorios de agentes solo tienen symlinks relativos. No dupliques
   archivos.
+- **Skills agnósticas al LLM y al harness.** Todas las skills son solo
+  instrucciones para hacer algo: no dependen de un modelo, agente o harness
+  concreto (OpenCode, Claude Code, etc.) ni asumen herramientas exclusivas de
+  uno. Deben poder cargarse en cualquier agente que lea `SKILL.md`.
 - **IDs = nombre del directorio.** En OpenCode el ID de una skill sale de la
   ruta (`<dir>/SKILL.md`), no del `name` del frontmatter. Usa minúsculas
   kebab-case y mantén `name` alineado con el directorio.
